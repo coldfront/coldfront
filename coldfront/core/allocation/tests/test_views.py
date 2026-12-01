@@ -346,6 +346,28 @@ class AllocationAttributeEditViewTest(AllocationViewBaseTest):
 
         self.assertEqual(self.allocation.get_attribute("Storage Quota (TB)"), quota_new)
 
+    def test_allocationattributeeditview_post_saves_distinct_values(self):
+        """Each edited attribute keeps its own value when several are saved together."""
+        inode_attribute = AllocationAttributeFactory(
+            allocation=self.allocation,
+            allocation_attribute_type=AllocationAttributeTypeFactory(name="Inode Quota"),
+            value=1000,
+        )
+        expected = {self.quota_attribute.pk: "200", inode_attribute.pk: "2000"}
+
+        formset = self.client.get(self.url).context["formset"]
+        post_data = {field.html_name: field.value() for field in formset.management_form}
+        for form in formset:
+            post_data[form["value"].html_name] = expected[form.initial["attribute_pk"]]
+
+        response = self.client.post(self.url, data=post_data)
+        self.assertRedirects(response, self.allocation.get_absolute_url(), fetch_redirect_response=False)
+
+        self.quota_attribute.refresh_from_db()
+        inode_attribute.refresh_from_db()
+        self.assertEqual(self.quota_attribute.value, "200")
+        self.assertEqual(inode_attribute.value, "2000")
+
     def test_allocationattributeeditview_post_no_change(self):
         """Test post request with no change"""
         quota_orig = 100
