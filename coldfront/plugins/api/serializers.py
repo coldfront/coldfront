@@ -60,7 +60,7 @@ class AllocationSerializer(serializers.ModelSerializer):
     def get_allocation_attributes(self, obj):
         request = self.context.get("request", None)
         if request and request.query_params.get("allocation_attributes") in ["true", "True"]:
-            return AllocationAttributeSerializer(obj.allocationattribute_set, many=True, read_only=True).data
+            return AllocationAttributeSerializer(obj.get_attribute_set(request.user), many=True, read_only=True).data
         return None
 
 
@@ -213,5 +213,8 @@ class ProjectSerializer(serializers.ModelSerializer):
     def get_project_attributes(self, obj):
         request = self.context.get("request", None)
         if request and request.query_params.get("project_attributes") in ["true", "True"]:
-            return ProjectAttributeSerializer(obj.projectattribute_set, many=True, read_only=True).data
+            attribute_set = obj.projectattribute_set.select_related("proj_attr_type")
+            if not request.user.is_superuser:
+                attribute_set = attribute_set.filter(proj_attr_type__is_private=False)
+            return ProjectAttributeSerializer(attribute_set, many=True, read_only=True).data
         return None

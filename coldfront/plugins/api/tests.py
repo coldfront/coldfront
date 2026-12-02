@@ -12,6 +12,7 @@ from coldfront.core.allocation.models import Allocation
 from coldfront.core.project.models import Project
 from coldfront.core.test_helpers.factories import (
     AllocationAttributeFactory,
+    AllocationAttributeTypeFactory,
     AllocationAttributeUsageFactory,
     AllocationFactory,
     AllocationUserFactory,
@@ -150,6 +151,58 @@ class ColdfrontAPI(APITestCase):
         response = self.client.get("/api/projects/?allocations=true", format="json")
         for proj in response.json():
             self.assertEqual(len(proj["allocations"]), 1)
+
+    def test_allocation_attributes_hide_private_from_nonadmin(self):
+        """A non-superuser must not see private allocation attributes via the API
+        (matches the allocation detail page)."""
+        nonadmin_allocation = self.nonadmin_user.allocationuser_set.first().allocation
+
+        public_type = AllocationAttributeTypeFactory(name="Core Usage (Hours)", is_private=False)
+        AllocationAttributeFactory(allocation=nonadmin_allocation, allocation_attribute_type=public_type, value=42)
+        private_type = AllocationAttributeTypeFactory(name="Purchase Order Number", is_private=True)
+        AllocationAttributeFactory(allocation=nonadmin_allocation, allocation_attribute_type=private_type, value=1234)
+
+        # Regular user: private attribute is hidden
+        self.client.force_login(self.nonadmin_user)
+        response = self.client.get("/api/allocations/?allocation_attributes=true", format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        returned = {a["allocation_attribute_type"]: a["value"] for a in response.data[0]["allocation_attributes"]}
+        self.assertIn("Core Usage (Hours)", returned)
+        self.assertNotIn("Purchase Order Number", returned)
+
+        # Superuser still sees everything
+        self.client.force_login(self.admin_user)
+        response = self.client.get(
+            f"/api/allocations/{nonadmin_allocation.pk}/?allocation_attributes=true", format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        returned = {a["allocation_attribute_type"]: a["value"] for a in response.data["allocation_attributes"]}
+        self.assertIn("Purchase Order Number", returned)
+
+    def test_project_attributes_hide_private_from_nonadmin(self):
+        """A non-superuser must not see private project attributes via the API
+        (matches the project detail page)."""
+        nonadmin_project = self.nonadmin_user.projectuser_set.first().project
+
+        public_type = ProjectAttributeTypeFactory(name="Project ID", is_private=False)
+        ProjectAttributeFactory(project=nonadmin_project, proj_attr_type=public_type, value="proj-42")
+        private_type = ProjectAttributeTypeFactory(name="Account Number", is_private=True)
+        ProjectAttributeFactory(project=nonadmin_project, proj_attr_type=private_type, value="acct-9")
+
+        self.client.force_login(self.nonadmin_user)
+        response = self.client.get("/api/projects/?project_attributes=true", format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        returned = {a["proj_attr_type"]: a["value"] for a in response.data[0]["project_attributes"]}
+        self.assertIn("Project ID", returned)
+        self.assertNotIn("Account Number", returned)
+
+        self.client.force_login(self.admin_user)
+        response = self.client.get(f"/api/projects/{nonadmin_project.pk}/?project_attributes=true", format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        returned = {a["proj_attr_type"]: a["value"] for a in response.data["project_attributes"]}
+        self.assertIn("Account Number", returned)
 
     def test_user_api_permissions(self):
         """Test that accessing the user API view as an admin returns all
