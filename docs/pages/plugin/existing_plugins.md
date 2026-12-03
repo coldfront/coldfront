@@ -20,3 +20,4 @@ Community Supported ColdFront Plugins:
 - [OpenStack Plugin](https://github.com/nerc-project/coldfront-plugin-openstack)  
 - [Keycloak User Search](https://github.com/nerc-project/coldfront-plugin-keycloak)  
 - [Starfish Plugin](https://github.com/fasrc/sftocf)  
+- [Billing Plugin](https://github.com/TuftsRT/coldfront-billing-plugin)
