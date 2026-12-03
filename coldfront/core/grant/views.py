@@ -34,26 +34,23 @@ class GrantCreateView(LoginRequiredMixin, UserPassesTestMixin, FormView):
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add a new grant to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-        messages.error(self.request, "You do not have permission to add a new grant to this project.")
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add grants to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"pk": project_obj.pk}))
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add grants to an archived project.")
+            return False
+
+        return True
 
     def form_valid(self, form):
         form_data = form.cleaned_data

@@ -600,27 +600,25 @@ class AllocationCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
 
     def test_func(self):
         """UserPassesTestMixin Tests"""
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
-        if project_obj.has_perm(self.request.user, ProjectPermission.UPDATE):
+        self.project = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
+        if self.request.user.is_superuser:
             return True
 
-        messages.error(self.request, "You do not have permission to create a new allocation.")
-        return False
-
-    def dispatch(self, request, *args, **kwargs):
-        self.project = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
+        if not self.project.has_perm(self.request.user, ProjectPermission.UPDATE):
+            messages.error(self.request, "You do not have permission to create a new allocation.")
+            return False
 
         if self.project.needs_review:
             messages.error(
-                request, "You cannot request a new allocation because you have to review your project first."
+                self.request, "You cannot request a new allocation because you have to review your project first."
             )
-            return redirect(self.project)
+            return False
 
         if self.project.status.name not in ["Active", "New"]:
-            messages.error(request, "You cannot request a new allocation to an archived project.")
-            return redirect(self.project)
+            messages.error(self.request, "You cannot request a new allocation to an archived project.")
+            return False
 
-        return super().dispatch(request, *args, **kwargs)
+        return True
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -710,15 +708,13 @@ class AllocationAddUsersView(LoginRequiredMixin, UserPassesTestMixin, TemplateVi
 
     def test_func(self):
         """UserPassesTestMixin Tests"""
-        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
-        if allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+        if self.request.user.is_superuser:
             return True
 
-        messages.error(self.request, "You do not have permission to add users to the allocation.")
-        return False
-
-    def dispatch(self, request, *args, **kwargs):
-        allocation_obj = get_object_or_404(Allocation.objects.select_related("status"), pk=self.kwargs.get("pk"))
+        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
+        if not allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+            messages.error(self.request, "You do not have permission to add users to the allocation.")
+            return False
 
         message = None
         if allocation_obj.is_locked and not self.request.user.is_superuser:
@@ -733,9 +729,10 @@ class AllocationAddUsersView(LoginRequiredMixin, UserPassesTestMixin, TemplateVi
         ]:
             message = f"You cannot add users to an allocation with status {allocation_obj.status.name}."
         if message:
-            messages.error(request, message)
-            return redirect(allocation_obj)
-        return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, message)
+            return False
+
+        return True
 
     def get_users_to_add(self, allocation_obj):
         active_users_in_project = list(
@@ -836,15 +833,13 @@ class AllocationRemoveUsersView(LoginRequiredMixin, UserPassesTestMixin, Templat
 
     def test_func(self):
         """UserPassesTestMixin Tests"""
-        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
-        if allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+        if self.request.user.is_superuser:
             return True
 
-        messages.error(self.request, "You do not have permission to remove users from allocation.")
-        return False
-
-    def dispatch(self, request, *args, **kwargs):
-        allocation_obj = get_object_or_404(Allocation.objects.select_related("status"), pk=self.kwargs.get("pk"))
+        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
+        if not allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+            messages.error(self.request, "You do not have permission to remove users from allocation.")
+            return False
 
         message = None
         if allocation_obj.is_locked and not self.request.user.is_superuser:
@@ -854,11 +849,12 @@ class AllocationRemoveUsersView(LoginRequiredMixin, UserPassesTestMixin, Templat
             "New",
             "Renewal Requested",
         ]:
-            message = f"You cannot remove users from a allocation with status {allocation_obj.status.name}."
+            message = f"You cannot remove users from an allocation with status {allocation_obj.status.name}."
         if message:
-            messages.error(request, message)
-            return redirect(allocation_obj)
-        return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, message)
+            return False
+
+        return True
 
     def get_users_to_remove(self, allocation_obj):
         users_to_remove = list(
@@ -1129,38 +1125,38 @@ class AllocationRenewView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
 
     def test_func(self):
         """UserPassesTestMixin Tests"""
-        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
-        if allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+        if self.request.user.is_superuser:
             return True
 
-        messages.error(self.request, "You do not have permission to renew allocation.")
-        return False
-
-    def dispatch(self, request, *args, **kwargs):
         allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
+        if not allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+            messages.error(self.request, "You do not have permission to renew allocation.")
+            return False
 
         if not ALLOCATION_ENABLE_ALLOCATION_RENEWAL:
             messages.error(
-                request,
+                self.request,
                 "Allocation renewal is disabled. Request a new allocation to this resource if you want to continue using it after the active until date.",
             )
-            return redirect(allocation_obj)
+            return False
 
         if allocation_obj.status.name not in [
             "Active",
         ]:
-            messages.error(request, f"You cannot renew a allocation with status {allocation_obj.status.name}.")
-            return redirect(allocation_obj)
+            messages.error(self.request, f"You cannot renew an allocation with status {allocation_obj.status.name}.")
+            return False
 
         if allocation_obj.project.needs_review:
-            messages.error(request, "You cannot renew your allocation because you have to review your project first.")
-            return redirect(allocation_obj.project)
+            messages.error(
+                self.request, "You cannot renew your allocation because you have to review your project first."
+            )
+            return False
 
         if allocation_obj.expires_in > 60:
-            messages.error(request, "It is too soon to review your allocation.")
-            return redirect(allocation_obj)
+            messages.error(self.request, "It is too soon to renew your allocation.")
+            return False
 
-        return super().dispatch(request, *args, **kwargs)
+        return True
 
     def get_users_in_allocation(self, allocation_obj):
         users_in_allocation = (
@@ -1841,33 +1837,31 @@ class AllocationChangeView(LoginRequiredMixin, UserPassesTestMixin, FormView):
 
     def test_func(self):
         """UserPassesTestMixin Tests"""
-        allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
-        if allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+        if self.request.user.is_superuser:
             return True
 
-        messages.error(self.request, "You do not have permission to request changes to this allocation.")
-
-        return False
-
-    def dispatch(self, request, *args, **kwargs):
         allocation_obj = get_object_or_404(Allocation, pk=self.kwargs.get("pk"))
+        if not allocation_obj.has_perm(self.request.user, AllocationPermission.MANAGER):
+            messages.error(self.request, "You do not have permission to request changes to this allocation.")
+            return False
 
         if allocation_obj.project.needs_review:
             messages.error(
-                request, "You cannot request a change to this allocation because you have to review your project first."
+                self.request,
+                "You cannot request a change to this allocation because you have to review your project first.",
             )
-            return redirect(allocation_obj)
+            return False
 
         if allocation_obj.project.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot request a change to an allocation in an archived project.")
-            return redirect(allocation_obj)
+            messages.error(self.request, "You cannot request a change to an allocation in an archived project.")
+            return False
 
         if allocation_obj.is_locked:
-            messages.error(request, "You cannot request a change to a locked allocation.")
-            return redirect(allocation_obj)
+            messages.error(self.request, "You cannot request a change to a locked allocation.")
+            return False
 
         if allocation_obj.status.name not in [
             "Active",
@@ -1877,11 +1871,12 @@ class AllocationChangeView(LoginRequiredMixin, UserPassesTestMixin, FormView):
             "Paid",
         ]:
             messages.error(
-                request, f'You cannot request a change to an allocation with status "{allocation_obj.status.name}".'
+                self.request,
+                f'You cannot request a change to an allocation with status "{allocation_obj.status.name}".',
             )
-            return redirect(allocation_obj)
+            return False
 
-        return super().dispatch(request, *args, **kwargs)
+        return True
 
     def get_allocation_attributes_to_change(self, allocation_obj):
         """Find all changeable attributes for the specified allocation, format as list of dicts"""
