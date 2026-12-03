@@ -42,24 +42,23 @@ class PublicationSearchView(LoginRequiredMixin, UserPassesTestMixin, TemplateVie
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add a new publication to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add publications to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"pk": project_obj.pk}))
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add publications to an archived project.")
+            return False
+
+        return True
 
     def get_context_data(self, *args, **kwargs):
         context = super().get_context_data(*args, **kwargs)
@@ -78,24 +77,23 @@ class PublicationSearchResultView(LoginRequiredMixin, UserPassesTestMixin, Templ
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add a new publication to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add publications to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"project_pk": project_obj.pk}))
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add publications to an archived project.")
+            return False
+
+        return True
 
     def _search_id(self, unique_id):
         matching_source_obj = None
@@ -177,24 +175,23 @@ class PublicationAddView(LoginRequiredMixin, UserPassesTestMixin, View):
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add a new publication to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add publications to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"pk": project_obj.pk}))
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add publications to an archived project.")
+            return False
+
+        return True
 
     def post(self, request, *args, **kwargs):
         pubs = ast.literal_eval(request.POST.get("pubs"))
@@ -260,26 +257,23 @@ class PublicationAddManuallyView(LoginRequiredMixin, UserPassesTestMixin, FormVi
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add a new publication to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-        messages.error(self.request, "You do not have permission to add a new publication to this project.")
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add publications to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"pk": project_obj.pk}))
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add publications to an archived project.")
+            return False
+
+        return True
 
     def get_initial(self):
         initial = super().get_initial()
@@ -321,15 +315,16 @@ class PublicationDeletePublicationsView(LoginRequiredMixin, UserPassesTestMixin,
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to delete publications from this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-        messages.error(self.request, "You do not have permission to delete publications from this project.")
+        return True
 
     def get_publications_to_delete(self, project_obj):
         publications_do_delete = [
@@ -396,15 +391,16 @@ class PublicationExportPublicationsView(LoginRequiredMixin, UserPassesTestMixin,
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("project_pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to export publications from this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-        messages.error(self.request, "You do not have permission to delete publications from this project.")
+        return True
 
     def get_publications_to_export(self, project_obj):
         publications_do_delete = [

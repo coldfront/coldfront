@@ -613,17 +613,26 @@ class ProjectUpdateView(SuccessMessageMixin, LoginRequiredMixin, UserPassesTestM
             return True
 
         project_obj = self.get_object()
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to update this project.")
+            return False
 
-        if project_obj.pi == self.request.user:
-            return True
+        if project_obj.status.name not in [
+            "Active",
+            "New",
+        ]:
+            messages.error(self.request, "You cannot update an archived project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
+        return True
 
     def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
+        project_obj = self.get_object()
 
         if PROJECT_CODE and project_obj.project_code == "":
             """
@@ -632,14 +641,7 @@ class ProjectUpdateView(SuccessMessageMixin, LoginRequiredMixin, UserPassesTestM
             project_obj.project_code = generate_project_code(PROJECT_CODE, project_obj.pk, PROJECT_CODE_PADDING or 0)
             project_obj.save(update_fields=["project_code"])
 
-        if project_obj.status.name not in [
-            "Active",
-            "New",
-        ]:
-            messages.error(request, "You cannot update an archived project.")
-            return redirect(project_obj)
-        else:
-            return super().dispatch(request, *args, **kwargs)
+        return super().dispatch(request, *args, **kwargs)
 
     def get_success_url(self):
         # project signals
@@ -657,24 +659,23 @@ class ProjectAddUsersSearchView(LoginRequiredMixin, UserPassesTestMixin, Templat
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add users to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project.objects.select_related("status"), pk=self.kwargs.get("pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add users to an archived project.")
-            return redirect(project_obj)
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add users to an archived project.")
+            return False
+
+        return True
 
     def get_context_data(self, *args, **kwargs):
         context = super().get_context_data(*args, **kwargs)
@@ -694,24 +695,23 @@ class ProjectAddUsersSearchResultsView(LoginRequiredMixin, UserPassesTestMixin, 
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add users to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project.objects.select_related("status"), pk=self.kwargs.get("pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add users to an archived project.")
-            return redirect(project_obj)
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add users to an archived project.")
+            return False
+
+        return True
 
     def get_initial_data(self, project_obj):
         allocation_objs = project_obj.allocation_set.select_related("status").filter(
@@ -793,24 +793,23 @@ class ProjectAddUsersView(LoginRequiredMixin, UserPassesTestMixin, View):
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to add users to this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot add users to an archived project.")
-            return redirect(project_obj)
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot add users to an archived project.")
+            return False
+
+        return True
 
     def get_initial_data(self, project_obj):
         allocation_objs = project_obj.allocation_set.select_related("status").filter(
@@ -930,24 +929,23 @@ class ProjectRemoveUsersView(LoginRequiredMixin, UserPassesTestMixin, TemplateVi
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permission to remove users from this project.")
+            return False
 
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
         if project_obj.status.name not in [
             "Active",
             "New",
         ]:
-            messages.error(request, "You cannot remove users from an archived project.")
-            return redirect(project_obj)
-        else:
-            return super().dispatch(request, *args, **kwargs)
+            messages.error(self.request, "You cannot remove users from an archived project.")
+            return False
+
+        return True
 
     def get_users_to_remove(self, project_obj):
         users_to_remove = [
@@ -1145,38 +1143,34 @@ class ProjectReviewView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
 
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
 
-        if project_obj.pi == self.request.user:
-            return True
-
-        if project_obj.projectuser_set.filter(
-            user=self.request.user, role__name="Manager", status__name="Active"
-        ).exists():
-            return True
-
-        messages.error(self.request, "You do not have permissions to review this project.")
-
-    def dispatch(self, request, *args, **kwargs):
-        project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
+        if (
+            not project_obj.pi == self.request.user
+            and not project_obj.projectuser_set.filter(
+                user=self.request.user, role__name="Manager", status__name="Active"
+            ).exists()
+        ):
+            messages.error(self.request, "You do not have permissions to review this project.")
+            return False
 
         if not project_obj.needs_review:
-            messages.error(request, "You do not need to review this project.")
-            return redirect(project_obj)
+            messages.error(self.request, "You do not need to review this project.")
+            return False
 
         if "Auto-Import Project".lower() in project_obj.title.lower():
             messages.error(
-                request,
+                self.request,
                 'You must update the project title before reviewing your project. You cannot have "Auto-Import Project" in the title.',
             )
-            return HttpResponseRedirect(reverse("project-update", kwargs={"pk": project_obj.pk}))
+            return False
 
         if (
             "We do not have information about your research. Please provide a detailed description of your work and update your field of science. Thank you!"
             in project_obj.description
         ):
-            messages.error(request, "You must update the project description before reviewing your project.")
-            return HttpResponseRedirect(reverse("project-update", kwargs={"pk": project_obj.pk}))
+            messages.error(self.request, "You must update the project description before reviewing your project.")
+            return False
 
-        return super().dispatch(request, *args, **kwargs)
+        return True
 
     def get(self, request, *args, **kwargs):
         project_obj = get_object_or_404(Project, pk=self.kwargs.get("pk"))
