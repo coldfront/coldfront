@@ -4,7 +4,7 @@ requires-python = ">=3.12"
 
 [manifest]
 overrides = [
-    { name = "coldfront-storage-plugin", extras = ["starfish", "vast", "truenas"], git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git?rev=feature-pyinfra" },
+    { name = "coldfront-storage-plugin", extras = ["starfish", "vast", "truenas"], git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git" },
     { name = "coldfront-utils", git = "https://github.com/Tufts-Technology-Services/coldfront-utils.git?rev=v0.4.0" },
 ]
 
@@ -458,7 +458,7 @@ requires-dist = [
     { name = "coldfront-allocation-blueprint", marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-allocation-blueprint.git" },
     { name = "coldfront-billing", marker = "extra == 'tufts'", git = "ssh://git@github.com/TuftsRT/coldfront-billing-plugin.git" },
     { name = "coldfront-rest-api-plugin", marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-rest-api-plugin.git" },
-    { name = "coldfront-storage-plugin", extras = ["starfish", "vast", "truenas"], marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git?rev=feature-pyinfra" },
+    { name = "coldfront-storage-plugin", extras = ["starfish", "vast", "truenas"], marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git" },
     { name = "coldfront-ticketing", marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-ticketing-plugin.git" },
     { name = "coldfront-user-management-plugin", marker = "extra == 'tufts'", git = "https://github.com/Tufts-Technology-Services/coldfront-user-management-plugin.git" },
     { name = "crispy-bootstrap5", specifier = ">=2025.6" },
@@ -564,7 +564,7 @@ dependencies = [
 [[package]]
 name = "coldfront-storage-plugin"
 version = "0.1.0"
-source = { git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git?rev=feature-pyinfra#29c990c4dde77f2f8760da028dd161f1bba194e8" }
+source = { git = "https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git#ea4ef8b71fa867bb025729ecee5d2168ff22f639" }
 dependencies = [
     { name = "coldfront" },
     { name = "coldfront-utils" },

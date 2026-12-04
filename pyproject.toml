@@ -91,7 +91,7 @@ tufts = [
     "tufts-coldfront-plugins@git+https://github.com/Tufts-Technology-Services/tufts-coldfront-plugins.git",
     # All four of the storage plugin's extras; it defines no "all" extra, so they are listed out.
     # starfish/vast/truenas pull in the storage-backend API clients.
-    "coldfront-storage-plugin[starfish,vast,truenas]@git+https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git@feature-pyinfra",
+    "coldfront-storage-plugin[starfish,vast,truenas]@git+https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git",
     # app: account_signup. Private repo: ssh remote, so installing needs a GitHub ssh key.
     "coldfront-account-signup-plugin@git+ssh://git@github.com/Tufts-Technology-Services/coldfront-account-signup-plugin.git",
     "coldfront-allocation-blueprint@git+https://github.com/Tufts-Technology-Services/coldfront-allocation-blueprint.git",
@@ -134,13 +134,13 @@ explicit = true
 
 [tool.uv]
 required-version = ">=0.9.13" # Make sure this version matches what is in the Dockerfile
-# tufts-coldfront-plugins depends on coldfront-storage-plugin at its default branch, which
-# conflicts with the feature-pyinfra branch deployed on coldfront-p01. Force the deployed
-# branch (and its extras) everywhere, since uv allows only one URL per package.
+# The storage plugin is deployed from its default branch (main; feature-pyinfra was merged into it
+# 2026-12-04). tufts-coldfront-plugins depends on it too, so force one URL with all the extras
+# everywhere, since uv allows only one URL per package.
 # coldfront-utils likewise: the billing plugin pins a release tag, the other plugins the default
 # branch, so pin the release here for all of them. A new coldfront-utils release means bumping this tag.
 override-dependencies = [
-    "coldfront-storage-plugin[starfish,vast,truenas]@git+https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git@feature-pyinfra",
+    "coldfront-storage-plugin[starfish,vast,truenas]@git+https://github.com/Tufts-Technology-Services/coldfront-storage-plugin.git",
     "coldfront-utils@git+https://github.com/Tufts-Technology-Services/coldfront-utils.git@v0.4.0",
 ]
 
