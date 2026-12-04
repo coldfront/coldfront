@@ -13,7 +13,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("grant", "0003_alter_historicalgrant_options_and_more"),
+        ("grant", "0004_fix_broken_values"),
     ]
 
     operations = [
