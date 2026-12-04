@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from django import forms
+from django.conf import settings
 from django.forms import ModelForm
 
 from coldfront.core.grant.models import Grant
 from coldfront.core.utils.common import import_from_settings
 
 CENTER_NAME = import_from_settings("CENTER_NAME")
+CURRENCY_STEP = settings.CURRENCY_STEP
 
 
 class GrantForm(ModelForm):
@@ -31,8 +33,10 @@ class GrantForm(ModelForm):
         self.fields["funding_agency"].queryset = self.fields["funding_agency"].queryset.order_by("name")
         self.fields["grant_start"].widget.attrs["class"] = "datepicker"
         self.fields["grant_end"].widget.attrs["class"] = "datepicker"
-        self.fields["direct_funding"].widget.widgets[0].attrs["step"] = "0.01"
-        self.fields["total_amount_awarded"].widget.widgets[0].attrs["step"] = "0.01"
+        self.fields["direct_funding"].widget.widgets[0].attrs["step"] = CURRENCY_STEP
+        self.fields["total_amount_awarded"].widget.widgets[0].attrs["step"] = CURRENCY_STEP
+        self.fields["direct_funding"].widget.widgets[0].attrs["min"] = "0"
+        self.fields["total_amount_awarded"].widget.widgets[0].attrs["min"] = "0"
         self.fields["direct_funding"].widget.widgets[1].attrs["class"] = "select form-select"
         self.fields["total_amount_awarded"].widget.widgets[1].attrs["class"] = "select form-select"
 
