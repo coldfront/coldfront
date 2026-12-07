@@ -459,6 +459,13 @@ class AllocationChangeStatusChoiceAdmin(admin.ModelAdmin):
     list_display = ("name",)
 
 
+class AllocationAttributeChangeRequestInline(admin.TabularInline):
+    model = AllocationAttributeChangeRequest
+    extra = 0
+    fields = ("allocation_attribute", "new_value")
+    readonly_fields = fields
+
+
 @admin.register(AllocationChangeRequest)
 class AllocationChangeRequestAdmin(admin.ModelAdmin):
     list_display = (
@@ -469,6 +476,7 @@ class AllocationChangeRequestAdmin(admin.ModelAdmin):
         "justification",
         "notes",
     )
+    inlines = [AllocationAttributeChangeRequestInline]
 
 
 @admin.register(AllocationAttributeChangeRequest)
