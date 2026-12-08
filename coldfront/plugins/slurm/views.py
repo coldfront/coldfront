@@ -4,9 +4,10 @@
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
-from django.shortcuts import render
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, render
 
-from coldfront.core.allocation.models import Allocation, AllocationAttribute
+from coldfront.core.allocation.models import Allocation, AllocationAttribute, AllocationPermission
 from coldfront.core.utils.common import import_from_settings
 
 SLURM_SUBMISSION_INFO = import_from_settings("SLURM_SUBMISSION_INFO", ["account"])
@@ -53,9 +54,8 @@ def get_full_slurm_help(request):
 
 @login_required
 def get_slurm_help(request):
-    allocation_obj = (
-        Allocation.objects.filter(pk=request.POST.get("allocation_pk"))
-        .prefetch_related(
+    allocation_obj = get_object_or_404(
+        Allocation.objects.prefetch_related(
             Prefetch(
                 lookup="allocationattribute_set",
                 queryset=AllocationAttribute.objects.filter(allocation_attribute_type__name="slurm_account_name"),
@@ -66,9 +66,16 @@ def get_slurm_help(request):
                 queryset=AllocationAttribute.objects.filter(allocation_attribute_type__name="slurm_specs"),
                 to_attr="slurm_specs",
             ),
-        )
-        .first()
+        ),
+        pk=request.POST.get("allocation_pk"),
     )
+
+    if not (
+        request.user.has_perm("allocation.can_view_all_allocations")
+        or allocation_obj.has_perm(request.user, AllocationPermission.USER)
+    ):
+        return HttpResponseForbidden("You do not have permission to view this allocation.")
+
     slurm_info = get_slurm_info_from_allocation(allocation_obj)
     return render(request, "slurm/slurm_help.html", {"slurm_info": slurm_info})
 
