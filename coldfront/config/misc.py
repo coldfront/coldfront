@@ -6,4 +6,3 @@
 # django-money settings
 # ------------------------------------------------------------------------------
 DEFAULT_CURRENCY = "USD"
-USE_L10N = True
