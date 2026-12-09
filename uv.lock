@@ -512,7 +512,7 @@ docs = [
 [[package]]
 name = "coldfront-account-signup-plugin"
 version = "0.1.0"
-source = { git = "ssh://git@github.com/Tufts-Technology-Services/coldfront-account-signup-plugin.git#12d97099f20b86d892b7bbcabe73e87b72e641a0" }
+source = { git = "ssh://git@github.com/Tufts-Technology-Services/coldfront-account-signup-plugin.git#ccd0af673d407aba5f6d12c3c7d10879a1be0dba" }
 dependencies = [
     { name = "coldfront" },
     { name = "coldfront-utils" },
@@ -575,7 +575,7 @@ vast = [
 [[package]]
 name = "coldfront-ticketing"
 version = "0.1.0"
-source = { git = "https://github.com/Tufts-Technology-Services/coldfront-ticketing-plugin.git#78d1d183428a39fa789f9880894dc22bcc5157c0" }
+source = { git = "https://github.com/Tufts-Technology-Services/coldfront-ticketing-plugin.git#e1ed08833cde3c2ac376d7c278a357f26a524b4a" }
 dependencies = [
     { name = "coldfront" },
     { name = "coldfront-utils" },
@@ -2363,7 +2363,7 @@ dependencies = [
 [[package]]
 name = "tufts-coldfront-plugins"
 version = "0.2.0"
-source = { git = "https://github.com/Tufts-Technology-Services/tufts-coldfront-plugins.git#1f134769791241451f94d22885f0bd59848e77f4" }
+source = { git = "https://github.com/Tufts-Technology-Services/tufts-coldfront-plugins.git#2aff5629a87813fd090e22e702af5a9e28e58c3d" }
 dependencies = [
     { name = "coldfront" },
     { name = "coldfront-billing" },
@@ -2440,7 +2440,7 @@ wheels = [
 [[package]]
 name = "vast-api-client"
 version = "0.4.0"
-source = { git = "https://github.com/Tufts-Technology-Services/vast-api-client.git#975e1a23f615b9cb60aa3ee32bf6d809bc71dd34" }
+source = { git = "https://github.com/Tufts-Technology-Services/vast-api-client.git#f22083e1cf77ccb6447e273a4b7d12ac5d25cd7d" }
 dependencies = [
     { name = "certifi" },
     { name = "pydantic" },
