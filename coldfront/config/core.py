@@ -25,6 +25,7 @@ CENTER_BASE_URL = ENV.str("CENTER_BASE_URL", default="")
 RESEARCH_OUTPUT_ENABLE = ENV.bool("RESEARCH_OUTPUT_ENABLE", default=True)
 GRANT_ENABLE = ENV.bool("GRANT_ENABLE", default=True)
 PUBLICATION_ENABLE = ENV.bool("PUBLICATION_ENABLE", default=True)
+CURRENCY_STEP = ENV.str("CURRENCY_STEP", default="0.01")
 
 # ------------------------------------------------------------------------------
 # Enable Project Review
