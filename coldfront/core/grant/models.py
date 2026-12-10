@@ -5,10 +5,19 @@
 import djmoney.models.fields
 from django.core.validators import MaxLengthValidator, MaxValueValidator, MinLengthValidator, MinValueValidator
 from django.db import models
+from django.conf import settings
 from model_utils.models import TimeStampedModel
 from simple_history.models import HistoricalRecords
 
 from coldfront.core.project.models import Project
+
+
+def get_default_currency():
+    return settings.DEFAULT_CURRENCY
+
+
+def get_currency_choices():
+    return settings.CURRENCY_CHOICES
 
 
 class GrantFundingAgency(TimeStampedModel):
@@ -89,8 +98,8 @@ class Grant(TimeStampedModel):
         grant_start (Date): represents grant start date
         grant_end (Date): represents the grant end date
         percent_credit (float): indicates how much of the grant is awarded as credit
-        direct_funding (Decimal): indicates how much of the grant is directly funded
-        total_amount_awarded (Decimal): indicates the total amount awarded
+        direct_funding (Money): indicates how much of the grant is directly funded
+        total_amount_awarded (Money): indicates the total amount awarded
         status (GrantStatusChoice): represents the status of the grant
     """
 
@@ -121,8 +130,20 @@ class Grant(TimeStampedModel):
     grant_start = models.DateField("Grant Start Date")
     grant_end = models.DateField("Grant End Date")
     percent_credit = models.FloatField(validators=[MinValueValidator(0), MaxValueValidator(100)])
-    direct_funding = djmoney.models.fields.MoneyField(max_digits=19, decimal_places=4, null=False)
-    total_amount_awarded = djmoney.models.fields.MoneyField(max_digits=19, decimal_places=4, null=False)
+    direct_funding = djmoney.models.fields.MoneyField(
+        max_digits=19,
+        decimal_places=4,
+        null=False,
+        currency_choices=get_currency_choices,
+        default_currency=get_default_currency,
+    )
+    total_amount_awarded = djmoney.models.fields.MoneyField(
+        max_digits=19,
+        decimal_places=4,
+        null=False,
+        currency_choices=get_currency_choices,
+        default_currency=get_default_currency,
+    )
     status = models.ForeignKey(GrantStatusChoice, on_delete=models.CASCADE)
     history = HistoricalRecords()
 

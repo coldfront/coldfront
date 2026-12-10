@@ -6,3 +6,4 @@
 # django-money settings
 # ------------------------------------------------------------------------------
 DEFAULT_CURRENCY = "USD"
+CURRENCY_CHOICES = [("USD", "US Dollar")]
