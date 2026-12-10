@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import djmoney.models.fields
+from django.conf import settings
 from django.core.validators import MaxLengthValidator, MaxValueValidator, MinLengthValidator, MinValueValidator
 from django.db import models
-from django.conf import settings
 from model_utils.models import TimeStampedModel
 from simple_history.models import HistoricalRecords
 
