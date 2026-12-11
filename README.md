@@ -21,6 +21,7 @@ ColdFront is an open source resource and allocation management system designed t
 - [OpenStack Plugin](https://github.com/nerc-project/coldfront-plugin-openstack)
 - [Keycloak User Search](https://github.com/nerc-project/coldfront-plugin-keycloak)
 - [Starfish Plugin](https://github.com/fasrc/sftocf)
+- [Billing Plugin](https://github.com/TuftsRT/coldfront-billing-plugin)
 
 _Submit a PR to add your plugin to the list above._
 
